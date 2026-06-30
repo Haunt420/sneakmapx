@@ -125,17 +125,19 @@ fun NetInsightApp(viewModel: NetViewModel = viewModel()) {
 
     // Observe active scan state
     var isScanning by remember { mutableStateOf(false) }
-    
+
     // Command generation formula
     val generatedCommand by remember {
         derivedStateOf {
             buildString {
                 append("nmap ")
+                // XML output to stdout for parsing
+                append("-oX - ")
                 if (tcpSynScan) append("-sS ")
                 if (osDetection) append("-O ")
                 if (fragmentPackets) append("-f ")
                 if (customPortRange.isNotBlank()) append("-p $customPortRange ")
-                
+
                 activeNseScriptId?.let { scriptId ->
                     append("--script=$scriptId ")
                     val script = nseScriptsList.firstOrNull { it.id == scriptId }
@@ -143,7 +145,7 @@ fun NetInsightApp(viewModel: NetViewModel = viewModel()) {
                         append("--script-args ${script.defaultArgName}=$activeNseScriptArgValue ")
                     }
                 }
-                
+
                 append("-T${timingTemplate.toInt()} ")
                 append(targetIp)
             }
